@@ -1,0 +1,1315 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Flip 7 Scorekeeper</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --bg-elevated: #1e293b;
+      --bg-card: #263349;
+      --bg-felt: radial-gradient(circle at top, #172554 0%, #0f172a 70%);
+      --text: #f8fafc;
+      --text-muted: #94a3b8;
+      --border: #334155;
+      --accent: #f59e0b;
+      --accent-hover: #d97706;
+      --accent-soft: rgba(245, 158, 11, 0.16);
+      --success: #10b981;
+      --success-soft: rgba(16, 185, 129, 0.16);
+      --danger: #ef4444;
+      --danger-soft: rgba(239, 68, 68, 0.16);
+      --purple: #8b5cf6;
+      --shadow: 0 10px 25px -5px rgba(0, 0, 0, 0.45);
+      --card-face: #f8fafc;
+      --card-ink: #0f172a;
+    }
+
+    [data-theme="light"] {
+      --bg: #f1f5f9;
+      --bg-elevated: #ffffff;
+      --bg-card: #f8fafc;
+      --bg-felt: radial-gradient(circle at top, #e2e8f0 0%, #f1f5f9 75%);
+      --text: #0f172a;
+      --text-muted: #475569;
+      --border: #cbd5e1;
+      --accent: #d97706;
+      --accent-hover: #b45309;
+      --accent-soft: rgba(217, 119, 6, 0.12);
+      --success: #059669;
+      --success-soft: rgba(5, 150, 105, 0.12);
+      --danger: #dc2626;
+      --danger-soft: rgba(220, 38, 38, 0.12);
+      --purple: #7c3aed;
+      --shadow: 0 8px 20px -4px rgba(15, 23, 42, 0.1);
+      --card-face: #ffffff;
+      --card-ink: #0f172a;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg-felt);
+      background-color: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      line-height: 1.45;
+      padding-bottom: 3rem;
+    }
+
+    button, input { font: inherit; color: inherit; }
+    button { cursor: pointer; border: none; background: none; }
+
+    .container { max-width: 1180px; margin: 0 auto; padding: 1rem; }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding: 0.75rem 0 1.25rem;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 1.25rem;
+    }
+
+    .brand { display: flex; align-items: center; gap: 0.75rem; }
+
+    .brand-badge {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: linear-gradient(135deg, #f59e0b, #ef4444);
+      color: #fff;
+      font-weight: 900;
+      font-size: 1.35rem;
+      display: grid;
+      place-items: center;
+      box-shadow: 0 4px 12px rgba(245, 158, 11, 0.4);
+      transform: rotate(-4deg);
+    }
+
+    .brand h1 { font-size: 1.35rem; font-weight: 800; letter-spacing: -0.02em; }
+    .brand p { font-size: 0.8rem; color: var(--text-muted); }
+
+    .header-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.4rem;
+      padding: 0.55rem 0.9rem;
+      border-radius: 10px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      transition: transform 0.1s ease, background 0.15s ease, border-color 0.15s ease;
+    }
+
+    .btn:hover { border-color: var(--accent); }
+    .btn:active { transform: scale(0.98); }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #0f172a;
+      border-color: var(--accent);
+      font-weight: 700;
+    }
+    .btn-primary:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+    .btn-success {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+      font-weight: 700;
+    }
+    .btn-success:hover { filter: brightness(1.07); }
+
+    .btn-danger {
+      background: var(--danger-soft);
+      color: var(--danger);
+      border-color: rgba(239, 68, 68, 0.35);
+    }
+    .btn-danger:hover { background: var(--danger); color: #fff; }
+
+    .btn-sm { padding: 0.38rem 0.65rem; font-size: 0.8rem; border-radius: 8px; }
+
+    .winner-banner {
+      display: none;
+      background: linear-gradient(135deg, rgba(245, 158, 11, 0.2), rgba(16, 185, 129, 0.2));
+      border: 2px solid var(--accent);
+      border-radius: 16px;
+      padding: 1.15rem 1.25rem;
+      margin-bottom: 1.25rem;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 1rem;
+      box-shadow: var(--shadow);
+    }
+    .winner-banner.show { display: flex; }
+    .winner-banner h2 { font-size: 1.2rem; color: var(--accent); }
+
+    .main-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 1.25rem;
+      align-items: start;
+    }
+    @media (max-width: 900px) {
+      .main-grid { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.15rem;
+      box-shadow: var(--shadow);
+    }
+
+    .panel-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.5rem;
+      margin-bottom: 1rem;
+    }
+
+    .panel-title { font-size: 1.05rem; font-weight: 700; display: flex; align-items: center; gap: 0.5rem; }
+
+    .pill-badge {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.2rem 0.55rem;
+      border-radius: 999px;
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+
+    .player-tabs { display: flex; flex-wrap: wrap; gap: 0.45rem; margin-bottom: 1rem; }
+
+    .player-tab {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.45rem;
+      padding: 0.48rem 0.8rem;
+      border-radius: 10px;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      font-weight: 600;
+      font-size: 0.88rem;
+      transition: all 0.15s ease;
+    }
+    .player-tab.active { border-color: var(--accent); background: var(--accent-soft); }
+    .player-tab.recorded { border-color: var(--success); }
+
+    .player-dot { width: 10px; height: 10px; border-radius: 50%; flex-shrink: 0; }
+
+    .tab-score-tag {
+      font-size: 0.75rem;
+      font-weight: 700;
+      padding: 0.1rem 0.4rem;
+      border-radius: 6px;
+      background: var(--success-soft);
+      color: var(--success);
+    }
+    .tab-score-tag.bust { background: var(--danger-soft); color: var(--danger); }
+
+    .mode-switch {
+      display: inline-flex;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 3px;
+    }
+    .mode-btn { padding: 0.32rem 0.7rem; border-radius: 7px; font-size: 0.8rem; font-weight: 600; color: var(--text-muted); }
+    .mode-btn.active { background: var(--accent); color: #0f172a; }
+
+    .section-label {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.78rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--text-muted);
+      margin: 0.85rem 0 0.5rem;
+    }
+
+    .flip7-meter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      padding: 0.15rem 0.5rem;
+      border-radius: 6px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .flip7-meter.complete {
+      background: var(--success);
+      color: #fff;
+      border-color: var(--success);
+      animation: pulse 0.5s ease;
+    }
+
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.08); }
+      100% { transform: scale(1); }
+    }
+
+    .cards-grid { display: grid; grid-template-columns: repeat(7, 1fr); gap: 0.45rem; }
+    @media (max-width: 520px) { .cards-grid { grid-template-columns: repeat(5, 1fr); } }
+
+    .playing-card {
+      position: relative;
+      height: 58px;
+      border-radius: 10px;
+      background: var(--card-face);
+      color: var(--card-ink);
+      border: 2px solid #cbd5e1;
+      font-weight: 800;
+      font-size: 1.15rem;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 3px 0 #94a3b8;
+      transition: transform 0.1s ease, box-shadow 0.1s ease, border-color 0.12s ease;
+      user-select: none;
+    }
+    .playing-card:hover { transform: translateY(-2px); }
+    .playing-card:active { transform: translateY(1px); box-shadow: 0 1px 0 #94a3b8; }
+    .playing-card .corner { position: absolute; top: 4px; left: 6px; font-size: 0.62rem; font-weight: 700; opacity: 0.65; }
+    .playing-card.zero-card { background: linear-gradient(135deg, #ecfeff, #cffafe); border-color: #06b6d4; color: #0e7490; }
+    .playing-card.selected {
+      background: linear-gradient(135deg, #fef3c7, #fde68a);
+      border-color: #f59e0b;
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.35), 0 3px 0 #d97706;
+      transform: translateY(-2px);
+    }
+
+    .modifiers-grid { display: grid; grid-template-columns: repeat(6, 1fr); gap: 0.45rem; }
+    @media (max-width: 520px) { .modifiers-grid { grid-template-columns: repeat(3, 1fr); } }
+
+    .mod-card {
+      height: 50px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 1rem;
+      border: 2px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition: all 0.12s ease;
+    }
+    .mod-card.x2-card { border-color: rgba(139, 92, 246, 0.5); color: #a78bfa; }
+    [data-theme="light"] .mod-card.x2-card { color: #7c3aed; }
+    .mod-card.selected { background: var(--success-soft); border-color: var(--success); color: var(--success); box-shadow: 0 0 0 2px rgba(16, 185, 129, 0.25); }
+    .mod-card.x2-card.selected { background: var(--purple); border-color: var(--purple); color: #fff; box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.35); }
+
+    .calc-box {
+      margin-top: 1rem;
+      padding: 0.85rem 1rem;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+    .calc-formula { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 0.85rem; color: var(--text-muted); }
+    .calc-total { font-size: 1.5rem; font-weight: 900; color: var(--accent); }
+
+    .manual-box {
+      display: none;
+      margin-top: 0.75rem;
+      padding: 1rem;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+    }
+    .manual-box.active { display: block; }
+    .manual-row { display: flex; gap: 0.75rem; align-items: center; flex-wrap: wrap; }
+
+    .input-field {
+      padding: 0.6rem 0.8rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-elevated);
+      font-size: 1rem;
+      font-weight: 600;
+      width: 140px;
+    }
+    .input-field:focus { outline: none; border-color: var(--accent); }
+
+    .checkbox-label { display: inline-flex; align-items: center; gap: 0.4rem; font-size: 0.88rem; font-weight: 600; cursor: pointer; }
+
+    .scorer-actions { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 1rem; }
+    .scorer-actions .btn-primary { flex: 1; min-width: 170px; }
+
+    .round-commit-bar {
+      margin-top: 1rem;
+      padding-top: 1rem;
+      border-top: 1px dashed var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      flex-wrap: wrap;
+    }
+
+    .leaderboard-list { display: flex; flex-direction: column; gap: 0.65rem; }
+    .leader-card { padding: 0.75rem 0.9rem; border-radius: 12px; background: var(--bg-card); border: 1px solid var(--border); }
+    .leader-card.first-place { border-color: var(--accent); background: linear-gradient(90deg, var(--accent-soft), var(--bg-card)); }
+    .leader-top { display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.45rem; }
+    .leader-info { display: flex; align-items: center; gap: 0.55rem; font-weight: 700; }
+
+    .rank-num {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      font-size: 0.78rem;
+      display: grid;
+      place-items: center;
+      font-weight: 800;
+    }
+    .first-place .rank-num { background: var(--accent); color: #0f172a; border-color: var(--accent); }
+    .leader-meta { font-size: 0.75rem; color: var(--text-muted); font-weight: 500; }
+    .leader-score { font-size: 1.25rem; font-weight: 900; font-variant-numeric: tabular-nums; }
+
+    .progress-track { height: 8px; border-radius: 999px; background: var(--bg-elevated); overflow: hidden; }
+    .progress-fill { height: 100%; border-radius: 999px; transition: width 0.3s ease; }
+
+    .rules-box {
+      margin-top: 1rem;
+      padding: 0.85rem;
+      border-radius: 12px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      font-size: 0.82rem;
+      color: var(--text-muted);
+    }
+    .rules-box strong { color: var(--text); }
+    .rules-box ul { margin-top: 0.35rem; padding-left: 1.15rem; display: grid; gap: 0.2rem; }
+
+    .history-panel { margin-top: 1.25rem; }
+    .table-wrap { overflow-x: auto; border-radius: 12px; border: 1px solid var(--border); }
+    table { width: 100%; border-collapse: collapse; font-size: 0.88rem; text-align: center; }
+    th, td { padding: 0.65rem 0.75rem; border-bottom: 1px solid var(--border); white-space: nowrap; }
+    th { background: var(--bg-card); font-weight: 700; color: var(--text-muted); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    .editable-cell { cursor: pointer; border-radius: 6px; transition: background 0.12s ease; }
+    .editable-cell:hover { background: var(--accent-soft); }
+
+    .cell-tag {
+      display: inline-block;
+      font-size: 0.68rem;
+      font-weight: 800;
+      padding: 0.08rem 0.35rem;
+      border-radius: 4px;
+      margin-left: 0.25rem;
+      vertical-align: middle;
+    }
+    .tag-f7 { background: var(--success-soft); color: var(--success); }
+    .tag-bust { background: var(--danger-soft); color: var(--danger); }
+
+    .empty-state { text-align: center; padding: 1.75rem 1rem; color: var(--text-muted); font-size: 0.9rem; }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 50;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal {
+      width: 100%;
+      max-width: 460px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 1.25rem;
+      box-shadow: var(--shadow);
+    }
+    .modal-header { display: flex; align-items: center; justify-content: space-between; margin-bottom: 1rem; }
+
+    .player-manage-list { display: flex; flex-direction: column; gap: 0.5rem; max-height: 260px; overflow-y: auto; margin-bottom: 0.85rem; }
+    .player-manage-row { display: flex; align-items: center; gap: 0.5rem; }
+    .player-manage-row input[type="text"] { flex: 1; padding: 0.45rem 0.7rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); }
+
+    .add-player-row { display: flex; gap: 0.5rem; margin-bottom: 1rem; }
+    .add-player-row input { flex: 1; padding: 0.5rem 0.75rem; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-card); }
+
+    .target-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.75rem;
+      padding-top: 0.85rem;
+      border-top: 1px solid var(--border);
+      margin-bottom: 1rem;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 1.25rem;
+      right: 1.25rem;
+      background: var(--bg-elevated);
+      border: 1px solid var(--accent);
+      color: var(--text);
+      padding: 0.65rem 1rem;
+      border-radius: 10px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      box-shadow: var(--shadow);
+      opacity: 0;
+      transform: translateY(10px);
+      pointer-events: none;
+      transition: all 0.2s ease;
+      z-index: 60;
+    }
+    .toast.show { opacity: 1; transform: translateY(0); }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <div class="brand-badge">7</div>
+        <div>
+          <h1>Flip 7 Scorekeeper</h1>
+          <p>First to <span id="headerTarget">200</span> pts &bull; +15 Flip 7 Bonus</p>
+        </div>
+      </div>
+      <div class="header-actions">
+        <button class="btn" id="openPlayersBtn" title="Manage Players & Target Score">Players &amp; Rules</button>
+        <button class="btn" id="soundToggleBtn" title="Toggle Sound Effects">Sound: On</button>
+        <button class="btn" id="themeToggleBtn" title="Toggle Dark/Light Theme">Light Mode</button>
+        <button class="btn btn-danger" id="newGameBtn" title="Reset All Scores">Reset Game</button>
+      </div>
+    </header>
+
+    <div class="winner-banner" id="winnerBanner">
+      <div>
+        <h2 id="winnerTitle">Winner!</h2>
+        <p id="winnerSubtitle" style="font-size: 0.9rem; color: var(--text-muted);"></p>
+      </div>
+      <div style="display: flex; gap: 0.5rem;">
+        <button class="btn" id="dismissWinnerBtn">Keep Playing</button>
+        <button class="btn btn-primary" id="winnerNewGameBtn">New Game</button>
+      </div>
+    </div>
+
+    <div class="main-grid">
+      <section class="panel">
+        <div class="panel-header">
+          <div class="panel-title">
+            <span>Round <span id="currentRoundNum">1</span> Scorer</span>
+            <span class="pill-badge" id="roundProgressBadge">0 / 2 Ready</span>
+          </div>
+          <div class="mode-switch">
+            <button class="mode-btn active" data-mode="cards">Card Picker</button>
+            <button class="mode-btn" data-mode="manual">Quick Total</button>
+          </div>
+        </div>
+
+        <div class="player-tabs" id="playerTabs"></div>
+
+        <div id="cardPickerMode">
+          <div class="section-label">
+            <span>Number Cards (0 &ndash; 12)</span>
+            <span class="flip7-meter" id="flip7Meter">0 / 7 Unique</span>
+          </div>
+          <div class="cards-grid" id="numberCardsGrid"></div>
+
+          <div class="section-label">
+            <span>Modifier &amp; Multiplier Cards</span>
+            <span>&times;2 applies to numbers only</span>
+          </div>
+          <div class="modifiers-grid" id="modifierCardsGrid"></div>
+
+          <div class="calc-box">
+            <div>
+              <div style="font-size: 0.75rem; font-weight: 700; color: var(--text-muted); text-transform: uppercase;">Hand Breakdown</div>
+              <div class="calc-formula" id="calcFormula">Select cards or tap Bust</div>
+            </div>
+            <div class="calc-total" id="calcTotal">0 pts</div>
+          </div>
+        </div>
+
+        <div class="manual-box" id="manualMode">
+          <div class="manual-row">
+            <label for="manualScoreInput" style="font-weight: 600; font-size: 0.9rem;">Round Points:</label>
+            <input type="number" id="manualScoreInput" class="input-field" min="0" max="999" placeholder="e.g. 42" />
+            <label class="checkbox-label">
+              <input type="checkbox" id="manualFlip7Check" />
+              Flip 7 Bonus (+15 included)
+            </label>
+          </div>
+        </div>
+
+        <div class="scorer-actions">
+          <button class="btn btn-danger" id="bustBtn">Bust (0 pts)</button>
+          <button class="btn" id="clearHandBtn">Clear</button>
+          <button class="btn btn-primary" id="saveHandBtn">Save Hand &amp; Next &rarr;</button>
+        </div>
+
+        <div class="round-commit-bar">
+          <span style="font-size: 0.82rem; color: var(--text-muted);" id="commitHint">
+            Save each player's hand, then finish the round.
+          </span>
+          <button class="btn btn-success" id="completeRoundBtn">Complete Round 1</button>
+        </div>
+      </section>
+
+      <div>
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">Leaderboard</div>
+            <span class="pill-badge">Target: <span id="boardTarget">200</span></span>
+          </div>
+          <div class="leaderboard-list" id="leaderboardList"></div>
+
+          <div class="rules-box">
+            <strong>Flip 7 Scoring Quick Reference</strong>
+            <ul>
+              <li><strong>Number Cards (0&ndash;12):</strong> Sum your unique numbers. Drawing a duplicate number causes a <strong>Bust (0 pts)</strong>.</li>
+              <li><strong>&times;2 Multiplier:</strong> Doubles the sum of your number cards <em>before</em> adding modifier cards or bonuses.</li>
+              <li><strong>Modifiers (+2 to +10):</strong> Added after any &times;2 multiplier.</li>
+              <li><strong>Flip 7 Bonus (+15):</strong> Automatically awarded when you collect <strong>7 unique number cards</strong> (ends the round immediately).</li>
+            </ul>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <section class="panel history-panel">
+      <div class="panel-header">
+        <div class="panel-title">Round History <span style="font-size: 0.78rem; font-weight: 500; color: var(--text-muted);">(Click any score cell to edit)</span></div>
+        <button class="btn btn-sm" id="undoRoundBtn" disabled>Undo Last Round</button>
+      </div>
+      <div id="historyContainer"></div>
+    </section>
+  </div>
+
+  <div class="modal-backdrop" id="playersModal">
+    <div class="modal">
+      <div class="modal-header">
+        <h3 style="font-size: 1.1rem;">Players &amp; Game Settings</h3>
+        <button class="btn btn-sm" id="closePlayersBtn">Done</button>
+      </div>
+      <div class="player-manage-list" id="playerManageList"></div>
+      <div class="add-player-row">
+        <input type="text" id="newPlayerInput" placeholder="Add player name..." maxlength="20" />
+        <button class="btn btn-primary" id="addPlayerBtn">Add</button>
+      </div>
+      <div class="target-row">
+        <label for="targetScoreInput" style="font-weight: 600; font-size: 0.9rem;">Target Winning Score</label>
+        <input type="number" id="targetScoreInput" class="input-field" style="width: 110px;" min="20" max="2000" step="10" />
+      </div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    const STORAGE_KEY = 'flip7_scorekeeper_v1';
+    const PLAYER_COLORS = [
+      '#f59e0b', '#10b981', '#3b82f6', '#ec4899',
+      '#8b5cf6', '#06b6d4', '#f97316', '#84cc16'
+    ];
+    const MODIFIERS = [
+      { id: 'x2', label: '×2', value: 0, isMultiplier: true },
+      { id: '+2', label: '+2', value: 2 },
+      { id: '+4', label: '+4', value: 4 },
+      { id: '+6', label: '+6', value: 6 },
+      { id: '+8', label: '+8', value: 8 },
+      { id: '+10', label: '+10', value: 10 }
+    ];
+
+    let state = loadState();
+    let currentMode = 'cards';
+    let selectedNumbers = new Set();
+    let selectedModifiers = new Set();
+
+    const AudioCtx = window.AudioContext || window.webkitAudioContext;
+    let audioCtx = null;
+
+    function playTone(type) {
+      if (!state.sound) return;
+      try {
+        if (!audioCtx) audioCtx = new AudioCtx();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
+        const now = audioCtx.currentTime;
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+
+        if (type === 'card') {
+          osc.type = 'triangle';
+          osc.frequency.setValueAtTime(520, now);
+          osc.frequency.exponentialRampToValueAtTime(760, now + 0.06);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+          osc.start(now);
+          osc.stop(now + 0.07);
+        } else if (type === 'flip7') {
+          [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+            const o = audioCtx.createOscillator();
+            const g = audioCtx.createGain();
+            o.type = 'sine';
+            o.connect(g);
+            g.connect(audioCtx.destination);
+            o.frequency.setValueAtTime(freq, now + i * 0.07);
+            g.gain.setValueAtTime(0.14, now + i * 0.07);
+            g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.25);
+            o.start(now + i * 0.07);
+            o.stop(now + i * 0.07 + 0.25);
+          });
+        } else if (type === 'bust') {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(190, now);
+          osc.frequency.exponentialRampToValueAtTime(75, now + 0.24);
+          gain.gain.setValueAtTime(0.14, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.25);
+          osc.start(now);
+          osc.stop(now + 0.25);
+        } else if (type === 'save') {
+          osc.type = 'sine';
+          osc.frequency.setValueAtTime(440, now);
+          osc.frequency.exponentialRampToValueAtTime(660, now + 0.11);
+          gain.gain.setValueAtTime(0.12, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + 0.12);
+          osc.start(now);
+          osc.stop(now + 0.12);
+        }
+      } catch (e) {}
+    }
+
+    function defaultState() {
+      return {
+        targetScore: 200,
+        theme: 'dark',
+        sound: true,
+        players: [
+          { id: 'p1', name: 'Player 1', color: PLAYER_COLORS[0] },
+          { id: 'p2', name: 'Player 2', color: PLAYER_COLORS[1] }
+        ],
+        rounds: [],
+        draftRound: {},
+        activePlayerId: 'p1',
+        winnerDismissed: false
+      };
+    }
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return defaultState();
+        const parsed = JSON.parse(raw);
+        if (!Array.isArray(parsed.players) || parsed.players.length < 1) return defaultState();
+        return { ...defaultState(), ...parsed };
+      } catch (e) {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      clearTimeout(el._timer);
+      el._timer = setTimeout(() => el.classList.remove('show'), 2300);
+    }
+
+    function computeCardHand() {
+      const nums = Array.from(selectedNumbers).sort((a, b) => a - b);
+      const numberSum = nums.reduce((acc, n) => acc + n, 0);
+      const hasX2 = selectedModifiers.has('x2');
+      let modifierSum = 0;
+      const modLabels = [];
+
+      MODIFIERS.forEach(m => {
+        if (!m.isMultiplier && selectedModifiers.has(m.id)) {
+          modifierSum += m.value;
+          modLabels.push(m.label);
+        }
+      });
+
+      const isFlip7 = nums.length === 7;
+      const flip7Bonus = isFlip7 ? 15 : 0;
+      const multipliedNumbers = hasX2 ? numberSum * 2 : numberSum;
+      const total = multipliedNumbers + modifierSum + flip7Bonus;
+
+      let parts = [];
+      if (nums.length > 0) {
+        const numExpr = nums.length > 1 ? `(${nums.join(' + ')})` : `${nums[0]}`;
+        parts.push(hasX2 ? `${numExpr} × 2` : numExpr);
+      } else if (hasX2) {
+        parts.push('0 × 2');
+      }
+      if (modLabels.length > 0) parts.push(modLabels.join(' + '));
+      if (isFlip7) parts.push('15 (Flip 7!)');
+
+      const formula = parts.length > 0 ? `${parts.join(' + ')} = ${total}` : 'Select cards or tap Bust';
+      return {
+        score: total,
+        bust: false,
+        flip7: isFlip7,
+        numbers: nums,
+        modifiers: Array.from(selectedModifiers),
+        formula
+      };
+    }
+
+    function loadPlayerDraftIntoUI(playerId) {
+      const draft = state.draftRound[playerId];
+      selectedNumbers.clear();
+      selectedModifiers.clear();
+      document.getElementById('manualScoreInput').value = '';
+      document.getElementById('manualFlip7Check').checked = false;
+
+      if (draft && !draft.bust) {
+        if (draft.mode === 'manual') {
+          setMode('manual');
+          document.getElementById('manualScoreInput').value = draft.score;
+          document.getElementById('manualFlip7Check').checked = !!draft.flip7;
+        } else {
+          setMode('cards');
+          (draft.numbers || []).forEach(n => selectedNumbers.add(n));
+          (draft.modifiers || []).forEach(m => selectedModifiers.add(m));
+        }
+      }
+      renderCardPicker();
+    }
+
+    function setMode(mode) {
+      currentMode = mode;
+      document.querySelectorAll('.mode-btn').forEach(btn => {
+        btn.classList.toggle('active', btn.dataset.mode === mode);
+      });
+      document.getElementById('cardPickerMode').style.display = mode === 'cards' ? 'block' : 'none';
+      document.getElementById('manualMode').classList.toggle('active', mode === 'manual');
+    }
+
+    function renderCardPicker() {
+      const numGrid = document.getElementById('numberCardsGrid');
+      numGrid.innerHTML = '';
+      for (let i = 0; i <= 12; i++) {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'playing-card' + (i === 0 ? ' zero-card' : '') + (selectedNumbers.has(i) ? ' selected' : '');
+        btn.innerHTML = `<span class="corner">${i}</span><span>${i}</span>`;
+        btn.addEventListener('click', () => {
+          if (selectedNumbers.has(i)) {
+            selectedNumbers.delete(i);
+            playTone('card');
+          } else {
+            if (selectedNumbers.size >= 7) {
+              showToast('Flip 7 reached! Max 7 unique number cards.');
+              return;
+            }
+            selectedNumbers.add(i);
+            if (selectedNumbers.size === 7) {
+              playTone('flip7');
+              showToast('FLIP 7! +15 Bonus added!');
+            } else {
+              playTone('card');
+            }
+          }
+          renderCardPicker();
+        });
+        numGrid.appendChild(btn);
+      }
+
+      const modGrid = document.getElementById('modifierCardsGrid');
+      modGrid.innerHTML = '';
+      MODIFIERS.forEach(mod => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'mod-card' + (mod.isMultiplier ? ' x2-card' : '') + (selectedModifiers.has(mod.id) ? ' selected' : '');
+        btn.textContent = mod.label;
+        btn.addEventListener('click', () => {
+          if (selectedModifiers.has(mod.id)) {
+            selectedModifiers.delete(mod.id);
+          } else {
+            selectedModifiers.add(mod.id);
+          }
+          playTone('card');
+          renderCardPicker();
+        });
+        modGrid.appendChild(btn);
+      });
+
+      const meter = document.getElementById('flip7Meter');
+      meter.textContent = `${selectedNumbers.size} / 7 Unique`;
+      meter.classList.toggle('complete', selectedNumbers.size === 7);
+
+      const calc = computeCardHand();
+      document.getElementById('calcFormula').textContent = calc.formula;
+      document.getElementById('calcTotal').textContent = `${calc.score} pts`;
+    }
+
+    function renderPlayerTabs() {
+      const container = document.getElementById('playerTabs');
+      container.innerHTML = '';
+
+      if (!state.players.some(p => p.id === state.activePlayerId)) {
+        state.activePlayerId = state.players[0].id;
+      }
+
+      state.players.forEach(player => {
+        const draft = state.draftRound[player.id];
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'player-tab'
+          + (player.id === state.activePlayerId ? ' active' : '')
+          + (draft ? ' recorded' : '');
+
+        let tagHtml = '';
+        if (draft) {
+          tagHtml = draft.bust
+            ? `<span class="tab-score-tag bust">BUST</span>`
+            : `<span class="tab-score-tag">${draft.score}${draft.flip7 ? ' ★' : ''}</span>`;
+        }
+
+        btn.innerHTML = `
+          <span class="player-dot" style="background:${player.color}"></span>
+          <span>${escapeHtml(player.name)}</span>
+          ${tagHtml}
+        `;
+        btn.addEventListener('click', () => {
+          state.activePlayerId = player.id;
+          loadPlayerDraftIntoUI(player.id);
+          renderPlayerTabs();
+        });
+        container.appendChild(btn);
+      });
+
+      const recordedCount = state.players.filter(p => state.draftRound[p.id]).length;
+      document.getElementById('roundProgressBadge').textContent = `${recordedCount} / ${state.players.length} Ready`;
+      const roundNum = state.rounds.length + 1;
+      document.getElementById('currentRoundNum').textContent = roundNum;
+      document.getElementById('completeRoundBtn').textContent = `Complete Round ${roundNum}`;
+    }
+
+    function advanceToNextPlayer() {
+      const idx = state.players.findIndex(p => p.id === state.activePlayerId);
+      for (let offset = 1; offset <= state.players.length; offset++) {
+        const candidate = state.players[(idx + offset) % state.players.length];
+        if (!state.draftRound[candidate.id]) {
+          state.activePlayerId = candidate.id;
+          loadPlayerDraftIntoUI(candidate.id);
+          return;
+        }
+      }
+      const next = state.players[(idx + 1) % state.players.length];
+      state.activePlayerId = next.id;
+      loadPlayerDraftIntoUI(next.id);
+    }
+
+    function recordCurrentPlayerHand(isBust = false) {
+      const player = state.players.find(p => p.id === state.activePlayerId);
+      if (!player) return;
+
+      if (isBust) {
+        state.draftRound[player.id] = {
+          score: 0,
+          bust: true,
+          flip7: false,
+          numbers: [],
+          modifiers: [],
+          mode: 'cards'
+        };
+        playTone('bust');
+        showToast(`${player.name}: BUST (0 pts)`);
+      } else if (currentMode === 'manual') {
+        const rawVal = parseInt(document.getElementById('manualScoreInput').value, 10);
+        const score = Number.isFinite(rawVal) && rawVal >= 0 ? rawVal : 0;
+        const flip7 = document.getElementById('manualFlip7Check').checked;
+        state.draftRound[player.id] = {
+          score,
+          bust: false,
+          flip7,
+          numbers: [],
+          modifiers: [],
+          mode: 'manual'
+        };
+        playTone(flip7 ? 'flip7' : 'save');
+        showToast(`${player.name}: +${score} pts saved`);
+      } else {
+        const calc = computeCardHand();
+        state.draftRound[player.id] = {
+          score: calc.score,
+          bust: false,
+          flip7: calc.flip7,
+          numbers: calc.numbers,
+          modifiers: calc.modifiers,
+          mode: 'cards'
+        };
+        playTone(calc.flip7 ? 'flip7' : 'save');
+        showToast(`${player.name}: +${calc.score} pts saved`);
+      }
+
+      advanceToNextPlayer();
+      saveState();
+      renderAll();
+    }
+
+    function completeRound() {
+      const missing = state.players.filter(p => !state.draftRound[p.id]);
+      if (missing.length > 0) {
+        const names = missing.map(p => p.name).join(', ');
+        if (!confirm(`No hand saved yet for: ${names}.
+Count missing players as 0 pts and complete the round?`)) {
+          return;
+        }
+        missing.forEach(p => {
+          state.draftRound[p.id] = { score: 0, bust: false, flip7: false, numbers: [], modifiers: [], mode: 'cards' };
+        });
+      }
+
+      const roundRecord = {};
+      state.players.forEach(p => {
+        roundRecord[p.id] = { ...state.draftRound[p.id] };
+      });
+
+      state.rounds.push(roundRecord);
+      state.draftRound = {};
+      state.activePlayerId = state.players[0].id;
+      state.winnerDismissed = false;
+      selectedNumbers.clear();
+      selectedModifiers.clear();
+      document.getElementById('manualScoreInput').value = '';
+      document.getElementById('manualFlip7Check').checked = false;
+
+      playTone('save');
+      saveState();
+      renderAll();
+      showToast(`Round ${state.rounds.length} recorded!`);
+    }
+
+    function getPlayerStats(playerId) {
+      let total = 0;
+      let flip7s = 0;
+      let busts = 0;
+      state.rounds.forEach(r => {
+        const entry = r[playerId];
+        if (entry) {
+          total += Number(entry.score) || 0;
+          if (entry.flip7) flip7s += 1;
+          if (entry.bust) busts += 1;
+        }
+      });
+      return { total, flip7s, busts };
+    }
+
+    function renderLeaderboard() {
+      const list = document.getElementById('leaderboardList');
+      list.innerHTML = '';
+
+      const ranked = state.players.map(p => ({
+        ...p,
+        ...getPlayerStats(p.id)
+      })).sort((a, b) => b.total - a.total);
+
+      const leaderScore = ranked.length ? ranked[0].total : 0;
+
+      ranked.forEach((p, idx) => {
+        const pct = Math.min(100, Math.round((p.total / state.targetScore) * 100));
+        const gap = idx === 0 ? 'Leader' : `${leaderScore - p.total} behind`;
+        const card = document.createElement('div');
+        card.className = 'leader-card' + (idx === 0 && p.total > 0 ? ' first-place' : '');
+        card.innerHTML = `
+          <div class="leader-top">
+            <div class="leader-info">
+              <span class="rank-num">${idx + 1}</span>
+              <span class="player-dot" style="background:${p.color}"></span>
+              <div>
+                <div>${escapeHtml(p.name)}</div>
+                <div class="leader-meta">${gap} &bull; ${p.flip7s} Flip 7s &bull; ${p.busts} Busts</div>
+              </div>
+            </div>
+            <div class="leader-score">${p.total}</div>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" style="width:${pct}%; background:${p.color};"></div>
+          </div>
+        `;
+        list.appendChild(card);
+      });
+
+      const banner = document.getElementById('winnerBanner');
+      const qualifiers = ranked.filter(p => p.total >= state.targetScore);
+      if (qualifiers.length > 0 && !state.winnerDismissed) {
+        const top = qualifiers[0];
+        const tied = qualifiers.filter(p => p.total === top.total);
+        if (tied.length > 1) {
+          document.getElementById('winnerTitle').textContent = `Tie at ${top.total} pts!`;
+          document.getElementById('winnerSubtitle').textContent = `${tied.map(t => t.name).join(' & ')} are tied above ${state.targetScore}. Play a tie-breaker round!`;
+        } else {
+          document.getElementById('winnerTitle').textContent = `${top.name} Wins with ${top.total} pts!`;
+          document.getElementById('winnerSubtitle').textContent = `Reached the ${state.targetScore}-point target after ${state.rounds.length} round${state.rounds.length === 1 ? '' : 's'}.`;
+        }
+        banner.classList.add('show');
+      } else {
+        banner.classList.remove('show');
+      }
+    }
+
+    function renderHistory() {
+      const container = document.getElementById('historyContainer');
+      const undoBtn = document.getElementById('undoRoundBtn');
+      undoBtn.disabled = state.rounds.length === 0;
+
+      if (state.rounds.length === 0) {
+        container.innerHTML = `<div class="empty-state">No rounds completed yet. Score hands above and click <strong>Complete Round 1</strong>.</div>`;
+        return;
+      }
+
+      const runningTotals = {};
+      state.players.forEach(p => { runningTotals[p.id] = 0; });
+
+      let html = `<div class="table-wrap"><table><thead><tr><th>Round</th>`;
+      state.players.forEach(p => {
+        html += `<th><span class="player-dot" style="display:inline-block;margin-right:6px;background:${p.color}"></span>${escapeHtml(p.name)}</th>`;
+      });
+      html += `</tr></thead><tbody>`;
+
+      state.rounds.forEach((round, rIdx) => {
+        html += `<tr><td><strong>R${rIdx + 1}</strong></td>`;
+        state.players.forEach(p => {
+          const entry = round[p.id] || { score: 0, bust: false, flip7: false };
+          runningTotals[p.id] += Number(entry.score) || 0;
+          const badge = entry.bust
+            ? `<span class="cell-tag tag-bust">BUST</span>`
+            : (entry.flip7 ? `<span class="cell-tag tag-f7">F7</span>` : '');
+          html += `
+            <td class="editable-cell" data-round="${rIdx}" data-player="${p.id}" title="Click to edit round score">
+              <strong>+${entry.score}</strong>${badge}
+              <div style="font-size:0.74rem;color:var(--text-muted);">Total: ${runningTotals[p.id]}</div>
+            </td>
+          `;
+        });
+        html += `</tr>`;
+      });
+
+      html += `</tbody></table></div>`;
+      container.innerHTML = html;
+
+      container.querySelectorAll('.editable-cell').forEach(cell => {
+        cell.addEventListener('click', () => {
+          const rIdx = Number(cell.dataset.round);
+          const pId = cell.dataset.player;
+          const player = state.players.find(pl => pl.id === pId);
+          const currentEntry = state.rounds[rIdx][pId] || { score: 0, bust: false, flip7: false };
+          const input = prompt(
+            `Edit Round ${rIdx + 1} score for ${player ? player.name : 'Player'} (enter 0 for Bust):`,
+            String(currentEntry.score)
+          );
+          if (input === null) return;
+          const parsed = parseInt(input, 10);
+          if (!Number.isFinite(parsed) || parsed < 0) {
+            showToast('Please enter a valid non-negative number.');
+            return;
+          }
+          state.rounds[rIdx][pId] = {
+            ...currentEntry,
+            score: parsed,
+            bust: parsed === 0 && currentEntry.bust
+          };
+          state.winnerDismissed = false;
+          saveState();
+          renderAll();
+          showToast(`Updated Round ${rIdx + 1} score.`);
+        });
+      });
+    }
+
+    function renderPlayersModal() {
+      const list = document.getElementById('playerManageList');
+      list.innerHTML = '';
+      state.players.forEach((p, idx) => {
+        const row = document.createElement('div');
+        row.className = 'player-manage-row';
+        row.innerHTML = `
+          <span class="player-dot" style="background:${p.color};width:14px;height:14px;"></span>
+          <input type="text" value="${escapeHtml(p.name)}" maxlength="20" aria-label="Player name" />
+          <button class="btn btn-danger btn-sm" ${state.players.length <= 2 ? 'disabled title="Minimum 2 players"' : ''}>Remove</button>
+        `;
+        const input = row.querySelector('input');
+        input.addEventListener('change', () => {
+          const trimmed = input.value.trim();
+          if (trimmed) {
+            p.name = trimmed;
+            saveState();
+            renderAll();
+          }
+        });
+        const delBtn = row.querySelector('button');
+        delBtn.addEventListener('click', () => {
+          if (state.players.length <= 2) return;
+          state.players.splice(idx, 1);
+          delete state.draftRound[p.id];
+          saveState();
+          renderPlayersModal();
+          renderAll();
+        });
+        list.appendChild(row);
+      });
+      document.getElementById('targetScoreInput').value = state.targetScore;
+    }
+
+    function applyThemeAndSound() {
+      document.documentElement.setAttribute('data-theme', state.theme);
+      document.getElementById('themeToggleBtn').textContent = state.theme === 'dark' ? 'Light Mode' : 'Dark Mode';
+      document.getElementById('soundToggleBtn').textContent = state.sound ? 'Sound: On' : 'Sound: Off';
+      document.getElementById('headerTarget').textContent = state.targetScore;
+      document.getElementById('boardTarget').textContent = state.targetScore;
+    }
+
+    function renderAll() {
+      applyThemeAndSound();
+      renderPlayerTabs();
+      renderCardPicker();
+      renderLeaderboard();
+      renderHistory();
+    }
+
+    function escapeHtml(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    document.querySelectorAll('.mode-btn').forEach(btn => {
+      btn.addEventListener('click', () => setMode(btn.dataset.mode));
+    });
+
+    document.getElementById('bustBtn').addEventListener('click', () => recordCurrentPlayerHand(true));
+    document.getElementById('saveHandBtn').addEventListener('click', () => recordCurrentPlayerHand(false));
+    document.getElementById('clearHandBtn').addEventListener('click', () => {
+      selectedNumbers.clear();
+      selectedModifiers.clear();
+      document.getElementById('manualScoreInput').value = '';
+      document.getElementById('manualFlip7Check').checked = false;
+      renderCardPicker();
+    });
+
+    document.getElementById('completeRoundBtn').addEventListener('click', completeRound);
+
+    document.getElementById('undoRoundBtn').addEventListener('click', () => {
+      if (state.rounds.length === 0) return;
+      if (!confirm(`Undo Round ${state.rounds.length}?`)) return;
+      const last = state.rounds.pop();
+      state.draftRound = last;
+      state.winnerDismissed = false;
+      loadPlayerDraftIntoUI(state.activePlayerId);
+      saveState();
+      renderAll();
+      showToast('Last round restored to active scorer.');
+    });
+
+    document.getElementById('themeToggleBtn').addEventListener('click', () => {
+      state.theme = state.theme === 'dark' ? 'light' : 'dark';
+      saveState();
+      applyThemeAndSound();
+    });
+
+    document.getElementById('soundToggleBtn').addEventListener('click', () => {
+      state.sound = !state.sound;
+      saveState();
+      applyThemeAndSound();
+      if (state.sound) playTone('card');
+    });
+
+    function resetGameScores() {
+      if (!confirm('Reset all round scores and start a fresh game with the same players?')) return;
+      state.rounds = [];
+      state.draftRound = {};
+      state.activePlayerId = state.players[0].id;
+      state.winnerDismissed = false;
+      selectedNumbers.clear();
+      selectedModifiers.clear();
+      saveState();
+      renderAll();
+      showToast('Scores reset for a new game!');
+    }
+
+    document.getElementById('newGameBtn').addEventListener('click', resetGameScores);
+    document.getElementById('winnerNewGameBtn').addEventListener('click', resetGameScores);
+    document.getElementById('dismissWinnerBtn').addEventListener('click', () => {
+      state.winnerDismissed = true;
+      saveState();
+      renderLeaderboard();
+    });
+
+    const modal = document.getElementById('playersModal');
+    document.getElementById('openPlayersBtn').addEventListener('click', () => {
+      renderPlayersModal();
+      modal.classList.add('open');
+    });
+    document.getElementById('closePlayersBtn').addEventListener('click', () => {
+      modal.classList.remove('open');
+    });
+    modal.addEventListener('click', (e) => {
+      if (e.target === modal) modal.classList.remove('open');
+    });
+
+    document.getElementById('addPlayerBtn').addEventListener('click', () => {
+      const input = document.getElementById('newPlayerInput');
+      const name = input.value.trim();
+      if (!name) return;
+      const id = 'p_' + Date.now();
+      const color = PLAYER_COLORS[state.players.length % PLAYER_COLORS.length];
+      state.players.push({ id, name, color });
+      input.value = '';
+      saveState();
+      renderPlayersModal();
+      renderAll();
+    });
+
+    document.getElementById('newPlayerInput').addEventListener('keydown', (e) => {
+      if (e.key === 'Enter') document.getElementById('addPlayerBtn').click();
+    });
+
+    document.getElementById('targetScoreInput').addEventListener('change', (e) => {
+      const val = parseInt(e.target.value, 10);
+      if (Number.isFinite(val) && val >= 20) {
+        state.targetScore = val;
+        state.winnerDismissed = false;
+        saveState();
+        renderAll();
+      }
+    });
+
+    loadPlayerDraftIntoUI(state.activePlayerId);
+    renderAll();
+  </script>
+</body>
+</html>
